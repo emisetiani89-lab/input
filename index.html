@@ -1,0 +1,111 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+
+<title>Test Typing</title>
+<script type="text/javascript" language="javascript">
+function clicks()
+{
+	alert("Kamu berhasil click!!");
+}
+
+function doubles()
+{
+	alert("Kamu berhasil Melakukan Doubleclick!!");
+}
+function checks(n)
+{
+	x=document.getElementById("n"+n).value
+	n=document.getElementById(n).value;
+	if (x==n)
+	{
+	alert("Selamat, Kamu Berhasil");
+	}
+	else
+	{
+	alert("Maaf, Anda Salah");
+	}
+}
+</script>
+<style type="text/css">
+::-webkit-input-placeholder {
+   font-style: italic;
+   font-size:10px;
+}
+:-moz-placeholder {
+   font-style: italic; 
+   font-size:10px; 
+}
+::-moz-placeholder {
+   font-style: italic;  
+   font-size:10px;
+}
+:-ms-input-placeholder {  
+   font-style: italic;
+   font-size:10px;
+}
+button {
+   cursor: pointer; /* Kursor berubah menjadi penunjuk tangan */
+}
+.select-wrapper {
+    height: 50px !important;
+    overflow-y: visible !important;
+    background-color: yellow !important;
+}
+
+.select {
+    width: 100% !important;
+    /* make it min-height*/
+    min-height: 50px !important;
+    border-radius: 25px !important;
+    border-color: #555 !important;
+    padding: 10px  !important;
+    border:2px dotted red !important;
+}
+</style>
+</head>
+
+<body>
+
+<center>
+<hr>
+<font size="+2"><b>Jenis Cursor</b></font><br><br>
+<button>Pointer</button>&nbsp;&nbsp;&nbsp;
+<input type="button" value="Default"/>&nbsp;&nbsp;&nbsp;
+<input type="text" size="10px" placeholder="Text"><br><hr>
+<font size="+2"><b>Jenis Click</b></font><br><br>
+<input type="button" value="Test Click" onClick="clicks()" />&nbsp;&nbsp;&nbsp;
+<input type="button" value="Test Double Click" onDblClick="doubles()"><br><hr>
+<font size="+2"><b>Scrolling</b></font><br><br>
+<select onfocus='this.size=4;' onblur='this.size=1;' onchange='this.size=1; this.blur();'>	
+<option>Januari</option>
+<option>Februari</option>
+<option>Maret</option>
+<option>April</option>
+<option>Mei</option>
+<option>Juni</option>
+<option>Juli</option>
+<option>Agustus</option>
+<option>September</option>
+<option>Oktober</option>
+<option>November</option>
+<option>Desember</option>
+</select><br>
+<hr>
+<font size="+2"><b>Menggunakan SHIFT</b></font><br><br>
+<input type="hidden" id="n1" value="SDN 16 Air Salek">
+<input type="text" id="1" height="30px" placeholder="SDN 16 Air Salek" autocomplete="off" size="40px" >
+<input type="button" value="cek" onClick="checks('1')"><br><br>
+<input type="hidden" id="n2" value="1 (Satu) Hari">
+<input type="text" id="2" height="30px" placeholder="1 (Satu) Hari" autocomplete="off" size="40px" >
+<input type="button" value="cek" onClick="checks('2')"><br><br>
+<input type="hidden" id="n3" value="@&*>?,.!">
+<input type="text" id="3" height="30px" placeholder="@&*>?,.!" autocomplete="off" size="40px" >
+<input type="button" value="cek" onClick="checks('3')"><br><hr>
+<font size="+2"><b>Copy Cut Paste</b></font><br><br>
+<textarea rows="6" cols="30" wrap="physical">Saya adalah siswa SDN 16 Air Salek, yang bertempat di Enggal Rejo. Saat ini saya sedang belajar tentang TIK (Teknologi Ilmu Komputer).</textarea>
+&nbsp;<textarea rows="6" cols="30"></textarea><br>
+</center>
+</body>
+</html>
