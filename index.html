@@ -1,101 +1,312 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html lang="id">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuis Interaktif – Fix Matching & Planet</title>
+<style>
+  :root{--primary:#1565c0;--muted:#e5e7eb;}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f7f7f9;color:#222}
+  .wrap{max-width:980px;margin:28px auto;padding:0 16px}
+  h1{margin:10px 0 20px}
+  .q{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .q h2{margin:0 0 8px;color:var(--primary);font-size:18px}
+  textarea{width:100%;min-height:100px;border:1px solid #d1d5db;border-radius:8px;padding:10px;font:inherit}
+  button{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:12px 18px;font-weight:600;cursor:pointer}
+  #hasil{font-weight:700;font-size:18px;margin-top:12px}
 
-<title>Test Typing</title>
-<script type="text/javascript" language="javascript">
-function clicks()
-{
-	alert("Kamu berhasil click!!");
-}
+  /* ==== Q4 Matching (titik di pinggir + garis) ==== */
+  .match-box{position:relative;background:#f3f4f6;border-radius:12px;padding:18px;overflow:visible}
+  .match-grid{display:flex;justify-content:space-between;gap:24px;align-items:center}
+  .col{display:flex;flex-direction:column;gap:22px}
+  .row{display:flex;align-items:center;gap:10px}
+  .label{min-width:140px}
+  .left .row .label{order:1}.left .row .dot{order:2}
+  .right .row .dot{order:1}.right .row .label{order:2}
+  .dot{width:18px;height:18px;border-radius:50%;background:var(--primary);cursor:pointer;outline:3px solid transparent;transition:.15s}
+  .dot.active{background:#06b6d4}
+  .wires{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 
-function doubles()
-{
-	alert("Kamu berhasil Melakukan Doubleclick!!");
-}
-function checks(n)
-{
-	x=document.getElementById("n"+n).value
-	n=document.getElementById(n).value;
-	if (x==n)
-	{
-	alert("Selamat, Kamu Berhasil");
-	}
-	else
-	{
-	alert("Maaf, Anda Salah");
-	}
-}
-</script>
-<style type="text/css">
-::-webkit-input-placeholder {
-   font-style: italic;
-   font-size:10px;
-}
-:-moz-placeholder {
-   font-style: italic; 
-   font-size:10px; 
-}
-::-moz-placeholder {
-   font-style: italic;  
-   font-size:10px;
-}
-:-ms-input-placeholder {  
-   font-style: italic;
-   font-size:10px;
-}
-button {
-   cursor: pointer; /* Kursor berubah menjadi penunjuk tangan */
-}
+  /* ==== Q5 Planet reorder (horizontal) ==== */
+  .sunline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#f3f4f6;border-radius:12px;padding:12px}
+  .sun{padding:10px 20px;background:orange;border-radius:999px;font-weight:700;color:#fff;box-shadow:0 0 10px gold;white-space:nowrap}
+  .planets{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .planet{padding:10px 14px;background:#e3f2fd;border:1px solid #90caf9;border-radius:10px;cursor:grab;user-select:none}
+  .planet.ghost{opacity:.5}
+  .planet.drag-over-before{box-shadow:inset 4px 0 0 #60a5fa}
+  .planet.drag-over-after{box-shadow:inset -4px 0 0 #60a5fa}
 
+  .muted{color:#6b7280;font-size:13px;margin-top:6px; visibility:hidden;}
 </style>
 </head>
-
 <body>
+<div class="wrap">
+  <h1>Kuis Interaktif</h1>
 
-<center>
-<hr>
-<font size="+2"><b>Jenis Cursor</b></font><br><br>
-<button>Pointer</button>&nbsp;&nbsp;&nbsp;
-<input type="button" value="Default"/>&nbsp;&nbsp;&nbsp;
-<input type="text" size="10px" placeholder="Text"><br><hr>
-<font size="+2"><b>Jenis Click</b></font><br><br>
-<input type="button" value="Test Click" onClick="clicks()" />&nbsp;&nbsp;&nbsp;
-<input type="button" value="Test Double Click" onDblClick="doubles()"><br><hr>
-<font size="+2"><b>Scrolling</b></font><br><br>
-<select>	
-<option>Januari</option>
-<option>Februari</option>
-<option>Maret</option>
-<option>April</option>
-<option>Mei</option>
-<option>Juni</option>
-<option>Juli</option>
-<option>Agustus</option>
-<option>September</option>
-<option>Oktober</option>
-<option>November</option>
-<option>Desember</option>
-</select><br>
-<hr>
-<font size="+2"><b>Menggunakan SHIFT</b></font><br><br>
-<input type="hidden" id="n1" value="SDN 16 Air Salek">
-<input type="text" id="1" height="30px" placeholder="SDN 16 Air Salek" autocomplete="off" size="40px" >
-<input type="button" value="cek" onClick="checks('1')"><br><br>
-<input type="hidden" id="n2" value="1 (Satu) Hari">
-<input type="text" id="2" height="30px" placeholder="1 (Satu) Hari" autocomplete="off" size="40px" >
-<input type="button" value="cek" onClick="checks('2')"><br><br>
-<input type="hidden" id="n3" value="@&*>?,.!">
-<input type="text" id="3" height="30px" placeholder="@&*>?,.!" autocomplete="off" size="40px" >
-<input type="button" value="cek" onClick="checks('3')"><br><hr>
-<font size="+2"><b>Copy Cut Paste</b></font><br><br>
-<textarea rows="6" cols="30" wrap="physical">Saya adalah siswa SDN 16 Air Salek, yang bertempat di Enggal Rejo. Saat ini saya sedang belajar tentang TIK (Teknologi Ilmu Komputer).</textarea>
-&nbsp;<textarea rows="6" cols="30"></textarea><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-tes</center>
+  <!-- Q1 -->
+  <section class="q" id="q1">
+    <h2>1) Pilihan Ganda</h2>
+    Ibu kota Indonesia adalah…
+    <div>
+      <label><input type="radio" name="q1" value="Jakarta"> Jakarta</label><br>
+      <label><input type="radio" name="q1" value="Bandung"> Bandung</label><br>
+      <label><input type="radio" name="q1" value="Surabaya"> Surabaya</label>
+    </div>
+  </section>
+
+  <!-- Q2 -->
+  <section class="q" id="q2">
+    <h2>2) Checklist</h2>
+    Pilih semua yang termasuk mamalia:
+    <div>
+      <label><input type="checkbox" name="q2" value="Kucing"> Kucing</label><br>
+      <label><input type="checkbox" name="q2" value="Paus"> Paus</label><br>
+      <label><input type="checkbox" name="q2" value="Ayam"> Ayam</label><br>
+      <label><input type="checkbox" name="q2" value="Kelelawar"> Kelelawar</label>
+    </div>
+    <div class="muted">Kunci: Kucing, Paus, Kelelawar.</div>
+  </section>
+
+  <!-- Q3 -->
+  <section class="q" id="q3">
+    <h2>3) Uraian</h2>
+    Jelaskan mengapa air penting bagi kehidupan!
+    <textarea id="essay"></textarea>
+    <div class="muted">Catatan: uraian tidak dinilai otomatis.</div>
+  </section>
+
+  <!-- Q4 Matching -->
+  <section class="q" id="q4">
+    <h2>4) Menjodohkan (hubungkan titik kiri ↔ kanan)</h2>
+    <div class="match-box" id="matchBox">
+      <svg class="wires" id="matchSVG"></svg>
+      <div class="match-grid">
+        <div class="col left" id="leftCol">
+          <div class="row"><span class="label">Indonesia</span><span class="dot" data-side="left" data-id="l1" tabindex="0" aria-label="Indonesia"></span></div>
+          <div class="row"><span class="label">Jepang</span><span class="dot" data-side="left" data-id="l2" tabindex="0" aria-label="Jepang"></span></div>
+          <div class="row"><span class="label">Mesir</span><span class="dot" data-side="left" data-id="l3" tabindex="0" aria-label="Mesir"></span></div>
+        </div>
+        <div class="col right" id="rightCol">
+          <div class="row"><span class="dot" data-side="right" data-id="r1" tabindex="0" aria-label="Jakarta"></span><span class="label">Jakarta</span></div>
+          <div class="row"><span class="dot" data-side="right" data-id="r2" tabindex="0" aria-label="Tokyo"></span><span class="label">Tokyo</span></div>
+          <div class="row"><span class="dot" data-side="right" data-id="r3" tabindex="0" aria-label="Kairo"></span><span class="label">Kairo</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="muted">Cara pakai: klik titik kiri lalu titik kanan untuk membuat garis. Klik salah satu titik yang sudah terhubung untuk menghapus garis. Tiap titik maksimal 1 garis.</div>
+  </section>
+
+  <!-- Q5 Planet reorder -->
+  <section class="q" id="q5">
+    <h2>5) Urutkan Planet</h2>
+    Urutkan planet dari yang paling dekat ke Matahari (Matahari tetap di kiri):
+    <div class="sunline">
+      <div class="sun">Matahari</div>
+      <div class="planets" id="planetList"></div>
+    </div>
+    <div class="muted">Kunci: Merkurius → Venus → Bumi → Mars → Jupiter → Saturnus → Uranus → Neptunus</div>
+  </section>
+
+  <button id="submitBtn">Submit</button>
+  <div id="hasil"></div>
+</div>
+
+<script>
+/* ===== Q4 Matching: titik pinggir + garis penuh, 1 garis/titik, klik titik terhubung = hapus ===== */
+(function(){
+  const box = document.getElementById('matchBox');
+  const svg = document.getElementById('matchSVG');
+  const dots = box.querySelectorAll('.dot');
+  let selected = null;
+
+  // simpan koneksi: Map(dotId -> {leftEl,rightEl,line,leftId,rightId})
+  const linkMap = new Map();
+
+  function relCenter(el){
+    // koordinat relatif ke SVG agar garis selalu penuh
+    const r = el.getBoundingClientRect();
+    const s = svg.getBoundingClientRect();
+    return { x: r.left - s.left + r.width/2, y: r.top - s.top + r.height/2 };
+  }
+
+  function redraw(){
+    // update posisi semua garis (misal saat resize/scroll)
+    const seen = new Set();
+    linkMap.forEach(conn=>{
+      if(seen.has(conn)) return;
+      seen.add(conn);
+      const a = relCenter(conn.leftEl);
+      const b = relCenter(conn.rightEl);
+      conn.line.setAttribute('x1', a.x);
+      conn.line.setAttribute('y1', a.y);
+      conn.line.setAttribute('x2', b.x);
+      conn.line.setAttribute('y2', b.y);
+    });
+  }
+
+  function removeConnectionByDot(dotEl){
+    const id = dotEl.dataset.id;
+    const conn = linkMap.get(id);
+    if(!conn) return;
+    // hapus garis & dua entry (leftId dan rightId)
+    if(conn.line && conn.line.remove) conn.line.remove();
+    linkMap.delete(conn.leftId);
+    linkMap.delete(conn.rightId);
+  }
+
+  function connect(leftEl, rightEl){
+    // pastikan hanya 1 garis/titik → hapus jika sudah ada
+    removeConnectionByDot(leftEl);
+    removeConnectionByDot(rightEl);
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('stroke', '#1565c0');
+    line.setAttribute('stroke-width', '2.5');
+    svg.appendChild(line);
+
+    const conn = {
+      leftEl, rightEl, line,
+      leftId: leftEl.dataset.id,
+      rightId: rightEl.dataset.id
+    };
+    linkMap.set(conn.leftId, conn);
+    linkMap.set(conn.rightId, conn);
+    redraw();
+  }
+
+  function onDotClick(dot){
+    // jika dot sudah terhubung dan belum memilih pasangan → klik = hapus
+    if(!selected && linkMap.has(dot.dataset.id)){
+      removeConnectionByDot(dot);
+      dot.classList.remove('active');
+      return;
+    }
+
+    if(!selected){
+      selected = dot;
+      dot.classList.add('active');
+      return;
+    }
+
+    if(selected === dot){
+      dot.classList.remove('active');
+      selected = null;
+      return;
+    }
+
+    if(selected.dataset.side !== dot.dataset.side){
+      const leftEl  = selected.dataset.side === 'left' ? selected : dot;
+      const rightEl = selected.dataset.side === 'right'? selected : dot;
+      connect(leftEl, rightEl);
+    }
+    selected.classList.remove('active');
+    selected = null;
+  }
+
+  dots.forEach(d=>d.addEventListener('click', ()=>onDotClick(d)));
+  window.addEventListener('resize', redraw);
+  window.addEventListener('scroll', redraw, {passive:true});
+  new ResizeObserver(redraw).observe(box);
+
+  // expose untuk penilaian
+  window.__getMatchPairs = function(){
+    const out = {};
+    document.querySelectorAll('#q4 .left .dot').forEach(ld=>{
+      const c = linkMap.get(ld.dataset.id);
+      if(c) out[c.leftId] = c.rightId;
+    });
+    return out; // { l1:"r2", ... }
+  };
+})();
+
+/* ===== Q5 Planet reorder (horizontal, Sun tetap kiri) ===== */
+(function(){
+  const list = document.getElementById('planetList');
+  const items = ['Merkurius','Venus','Bumi','Mars','Jupiter','Saturnus','Uranus','Neptunus'];
+  // acak urutan awal
+  const shuffled = [...items].sort(()=>Math.random()-0.5);
+  for(const name of shuffled){
+    const el = document.createElement('div');
+    el.className = 'planet';
+    el.draggable = true;
+    el.textContent = name;
+    list.appendChild(el);
+  }
+
+  let dragged = null;
+
+  list.addEventListener('dragstart', e=>{
+    const p = e.target.closest('.planet'); if(!p) return;
+    dragged = p; p.classList.add('ghost');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', p.textContent);
+  });
+
+  list.addEventListener('dragend', e=>{
+    const p = e.target.closest('.planet'); if(!p) return;
+    p.classList.remove('ghost','drag-over-before','drag-over-after');
+    dragged = null;
+  });
+
+  list.addEventListener('dragover', e=>{
+    e.preventDefault();
+    const over = e.target.closest('.planet');
+    if(!over || over===dragged) return;
+    const rect = over.getBoundingClientRect();
+    const before = (e.clientX - rect.left) < rect.width/2;
+    over.classList.toggle('drag-over-before', before);
+    over.classList.toggle('drag-over-after', !before);
+  });
+
+  list.addEventListener('dragleave', e=>{
+    const over = e.target.closest('.planet');
+    if(over) over.classList.remove('drag-over-before','drag-over-after');
+  });
+
+  list.addEventListener('drop', e=>{
+    e.preventDefault();
+    const over = e.target.closest('.planet');
+    if(!over || over===dragged) return;
+    const rect = over.getBoundingClientRect();
+    const before = (e.clientX - rect.left) < rect.width/2;
+    over.classList.remove('drag-over-before','drag-over-after');
+    if(before){ list.insertBefore(dragged, over); }
+    else { list.insertBefore(dragged, over.nextSibling); }
+  });
+
+  // expose untuk penilaian
+  window.__getPlanetOrder = function(){
+    return [...list.querySelectorAll('.planet')].map(p=>p.textContent.trim());
+  };
+})();
+
+/* ===== Submit & Skor ===== */
+document.getElementById('submitBtn').addEventListener('click', ()=>{
+  let skor = 0, total = 4; // uraian tidak dinilai otomatis
+
+  // Q1
+  const q1 = document.querySelector('input[name="q1"]:checked');
+  if(q1 && q1.value === 'Jakarta') skor++;
+
+  // Q2 (Kucing, Paus, Kelelawar)
+  const a2 = [...document.querySelectorAll('#q2 input[type="checkbox"]:checked')].map(x=>x.value);
+  const k2 = ['Kucing','Paus','Kelelawar'];
+  if(a2.length===k2.length && k2.every(v=>a2.includes(v))) skor++;
+
+  // Q4 Matching
+  const pairs = window.__getMatchPairs ? window.__getMatchPairs() : {};
+  const key = { l1:'r1', l2:'r2', l3:'r3' }; // Indonesia-Jakarta, Jepang-Tokyo, Mesir-Kairo
+  const benarMatch = Object.keys(key).every(k=>pairs[k]===key[k]);
+  if(benarMatch) skor++;
+
+  // Q5 Planet
+  const order = window.__getPlanetOrder ? window.__getPlanetOrder() : [];
+  const k5 = ['Merkurius','Venus','Bumi','Mars','Jupiter','Saturnus','Uranus','Neptunus'];
+  const benarUrut = order.length===k5.length && k5.every((v,i)=>v===order[i]);
+  if(benarUrut) skor++;
+
+  document.getElementById('hasil').textContent = `Skor Anda: ${skor} / ${total} (uraian tidak dinilai otomatis)`;
+});
+</script>
 </body>
 </html>
-
-
-
